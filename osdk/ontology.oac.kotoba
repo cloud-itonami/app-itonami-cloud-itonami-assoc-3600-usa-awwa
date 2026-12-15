@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-3600-usa-awwa
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.awwawaterutilityrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-3600-usa-awwa")
+  (:iri-base "https://itonami.cloud/ns/awwa-water-utility-rule-catalog#")
+
+  (class :awwa-water-utility-rule-catalog/WaterUtilityRuleStatement
+    (:extends [:kotoba/Resource])
+    (:implements [:awwa-water-utility-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :awwa-water-utility-rule-catalog/entityId)
+    (:required [:awwa-water-utility-rule-catalog/entityId :awwa-water-utility-rule-catalog/ruleCode :awwa-water-utility-rule-catalog/title :awwa-water-utility-rule-catalog/effectiveDate :awwa-water-utility-rule-catalog/revisionCount :awwa-water-utility-rule-catalog/isMandatory])
+    (:invariant "Every WaterUtilityRuleStatement must have a non-null ruleCode matching the AWWA standard code pattern.")
+    (:meaning "Establishes that only AWWA-published rule statements carry normative force within this ontology; unofficial interpretations are excluded."))
+
+  (class :awwa-water-utility-rule-catalog/WaterUtilityStandard
+    (:extends [:kotoba/Resource])
+    (:implements [:awwa-water-utility-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :awwa-water-utility-rule-catalog/entityId)
+    (:required [:awwa-water-utility-rule-catalog/entityId :awwa-water-utility-rule-catalog/standardCode :awwa-water-utility-rule-catalog/technicalScope :awwa-water-utility-rule-catalog/publicationYear :awwa-water-utility-rule-catalog/lastReviewedDate :awwa-water-utility-rule-catalog/isActive])
+    (:invariant "A ComplianceObligation cannot exist without a linked sourceRuleStatement via ruleStatementDerivesObligation.")
+    (:meaning "Ensures that every ComplianceObligation is traceably derived from at least one published WaterUtilityRuleStatement."))
+
+  (class :awwa-water-utility-rule-catalog/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:awwa-water-utility-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :awwa-water-utility-rule-catalog/entityId)
+    (:required [:awwa-water-utility-rule-catalog/entityId :awwa-water-utility-rule-catalog/obligationCode :awwa-water-utility-rule-catalog/complianceStatus :awwa-water-utility-rule-catalog/dueDate :awwa-water-utility-rule-catalog/severityScore :awwa-water-utility-rule-catalog/isEscalated])
+    (:invariant "Once an AuditLedgerEntry is created with isVerified=true, its checksumHash and eventTimestamp must never be modified.")
+    (:meaning "Guarantees that AuditLedgerEntry records are append-only and tamper-evident through cryptographic checksums."))
+
+  (class :awwa-water-utility-rule-catalog/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:awwa-water-utility-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :awwa-water-utility-rule-catalog/entityId)
+    (:required [:awwa-water-utility-rule-catalog/entityId :awwa-water-utility-rule-catalog/eventTimestamp :awwa-water-utility-rule-catalog/actorId :awwa-water-utility-rule-catalog/actionType :awwa-water-utility-rule-catalog/checksumHash :awwa-water-utility-rule-catalog/isVerified])
+    (:invariant "An AssociationGovernancePolicy must govern at least one WaterUtilityStandard through governancePolicyFramesStandard.")
+    (:meaning "Defines the boundary of authority for each AssociationGovernancePolicy over the standards and obligations it frames."))
+
+  (class :awwa-water-utility-rule-catalog/WaterUtilityEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:awwa-water-utility-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :awwa-water-utility-rule-catalog/entityId)
+    (:required [:awwa-water-utility-rule-catalog/entityId :awwa-water-utility-rule-catalog/utilityName :awwa-water-utility-rule-catalog/jurisdictionCode :awwa-water-utility-rule-catalog/populationServed :awwa-water-utility-rule-catalog/annualRevenue :awwa-water-utility-rule-catalog/certificationDate])
+    (:invariant "A WaterUtilityEntity must have non-null utilityName, jurisdictionCode, and populationServed before any obligationAssignedToUtilityEntity lin")
+    (:meaning "Ensures that every WaterUtilityEntity is formally registered with jurisdiction and population data before receiving compliance obligations."))
+
+  (class :awwa-water-utility-rule-catalog/AssociationGovernancePolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:awwa-water-utility-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :awwa-water-utility-rule-catalog/entityId)
+    (:required [:awwa-water-utility-rule-catalog/entityId :awwa-water-utility-rule-catalog/policyCode :awwa-water-utility-rule-catalog/governorRole :awwa-water-utility-rule-catalog/reviewFrequencyDays :awwa-water-utility-rule-catalog/lastUpdatedDate :awwa-water-utility-rule-catalog/isPubliclyAccessible])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An AWWA-level governance policy that frames how rules, standards, and compliance obligations are managed across the catalog."))
+
+  (relation :awwa-water-utility-rule-catalog/standardContainsRuleStatement
+    (:from :awwa-water-utility-rule-catalog/WaterUtilityStandard)
+    (:to :awwa-water-utility-rule-catalog/WaterUtilityRuleStatement)
+    (:foreign-key :awwa-water-utility-rule-catalog/entityId))
+
+  (relation :awwa-water-utility-rule-catalog/ruleStatementDerivesObligation
+    (:from :awwa-water-utility-rule-catalog/WaterUtilityRuleStatement)
+    (:to :awwa-water-utility-rule-catalog/ComplianceObligation)
+    (:foreign-key :awwa-water-utility-rule-catalog/entityId))
+
+  (relation :awwa-water-utility-rule-catalog/obligationAssignedToUtilityEntity
+    (:from :awwa-water-utility-rule-catalog/ComplianceObligation)
+    (:to :awwa-water-utility-rule-catalog/WaterUtilityEntity)
+    (:foreign-key :awwa-water-utility-rule-catalog/entityId))
+
+  (relation :awwa-water-utility-rule-catalog/auditEntryRecordsAction
+    (:from :awwa-water-utility-rule-catalog/AuditLedgerEntry)
+    (:to :awwa-water-utility-rule-catalog/ComplianceObligation)
+    (:foreign-key :awwa-water-utility-rule-catalog/entityId))
+
+  (relation :awwa-water-utility-rule-catalog/governancePolicyFramesStandard
+    (:from :awwa-water-utility-rule-catalog/AssociationGovernancePolicy)
+    (:to :awwa-water-utility-rule-catalog/WaterUtilityStandard)
+    (:foreign-key :awwa-water-utility-rule-catalog/entityId))
+
+  (action :awwa-water-utility-rule-catalog/publish-rule-statement
+    (:target :awwa-water-utility-rule-catalog/WaterUtilityRuleStatement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a new or revised AWWA rule statement into the catalog and triggers an audit ledger entry."))
+
+  (action :awwa-water-utility-rule-catalog/derive-compliance-obligation
+    (:target :awwa-water-utility-rule-catalog/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a compliance obligation from a published rule statement and assigns it to a water utility entity."))
+
+  (action :awwa-water-utility-rule-catalog/escalate-obligation-review
+    (:target :awwa-water-utility-rule-catalog/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Escalates a compliance obligation to senior governance when severity score exceeds threshold or due date is approaching."))
+
+  (action :awwa-water-utility-rule-catalog/verify-audit-ledger-entry
+    (:target :awwa-water-utility-rule-catalog/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs cryptographic integrity verification on an audit ledger entry and marks it as verified or flagged."))
+
+  (action :awwa-water-utility-rule-catalog/certify-utility-entity
+    (:target :awwa-water-utility-rule-catalog/WaterUtilityEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the certification date and status for a water utility entity following a successful compliance audit."))
+
+)
