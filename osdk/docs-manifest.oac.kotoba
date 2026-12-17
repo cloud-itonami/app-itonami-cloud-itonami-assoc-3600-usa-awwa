@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-cloud-itonami-assoc-3600-usa-awwa
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.assoc3600usaawwa.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-3600-usa-awwa")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4448)
+    (:md/sha256 "8e9f266c059ad068f082b971188be687dd0b4d63dd14c63a4c997a706be45a27"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/adr/0001-kotoba-source-authority.md")
+    (:md/role :adr)
+    (:md/bytes 787)
+    (:md/sha256 "e929ef893463c81445cb325e3e1820f0c5c4cbc5239d2e2f133730308c396946"))
+
+)

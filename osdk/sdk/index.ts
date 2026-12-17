@@ -1,22 +1,16 @@
-export {
-  certifyUtilityEntity,
-  deriveComplianceObligation,
-  escalateObligationReview,
-  publishRuleStatement,
-  verifyAuditLedgerEntry,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AssociationGovernancePolicy,
-  AuditLedgerEntry,
-  ComplianceObligation,
-  WaterUtilityEntity,
-  WaterUtilityRuleStatement,
-  WaterUtilityStandard,
+  Assoc3600UsaAwwaConceptNode,
+  Assoc3600UsaAwwaCrosswalkEdge,
+  Assoc3600UsaAwwaReceipt,
+  Assoc3600UsaAwwaSchemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

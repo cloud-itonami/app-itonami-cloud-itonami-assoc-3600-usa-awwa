@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,291 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objWaterUtilityRuleStatement = defineObject({
-  apiName: "WaterUtilityRuleStatement",
-  displayName: "Water Utility Rule Statement",
-  pluralDisplayName: "Water Utility Rule Statements",
-  description: "A single rule or policy statement published by AWWA governing water utility operations, compliance, or safety.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc3600UsaAwwaSchemeEntry = defineObject({
+  apiName: "Assoc3600UsaAwwaSchemeEntry",
+  displayName: "ASSOC-3600-USA-AWWA Scheme Entry",
+  pluralDisplayName: "ASSOC-3600-USA-AWWA Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-3600-USA-AWWA).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    ruleCode: str(),
-    title: str(),
-    effectiveDate: ts(),
-    revisionCount: int(),
-    isMandatory: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objWaterUtilityStandard = defineObject({
-  apiName: "WaterUtilityStandard",
-  displayName: "Water Utility Standard",
-  pluralDisplayName: "Water Utility Standards",
-  description: "An AWWA-published standard (e.g., ANSI/AWWA M-series) that groups multiple rule statements under a common technical scope.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc3600UsaAwwaConceptNode = defineObject({
+  apiName: "Assoc3600UsaAwwaConceptNode",
+  displayName: "ASSOC-3600-USA-AWWA Concept Node",
+  pluralDisplayName: "ASSOC-3600-USA-AWWA Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    standardCode: str(),
-    technicalScope: str(),
-    publicationYear: int(),
-    lastReviewedDate: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceObligation = defineObject({
-  apiName: "ComplianceObligation",
-  displayName: "Compliance Obligation",
-  pluralDisplayName: "Compliance Obligations",
-  description: "A specific obligation derived from one or more rule statements that a water utility entity must satisfy.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc3600UsaAwwaCrosswalkEdge = defineObject({
+  apiName: "Assoc3600UsaAwwaCrosswalkEdge",
+  displayName: "ASSOC-3600-USA-AWWA Crosswalk Edge",
+  pluralDisplayName: "ASSOC-3600-USA-AWWA Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-3600-USA-AWWA concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    obligationCode: str(),
-    complianceStatus: str(),
-    dueDate: ts(),
-    severityScore: dbl(),
-    isEscalated: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An immutable, append-only record of a governance action or compliance event within the AWWA rule catalog.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc3600UsaAwwaReceipt = defineObject({
+  apiName: "Assoc3600UsaAwwaReceipt",
+  displayName: "ASSOC-3600-USA-AWWA Yataverse Receipt",
+  pluralDisplayName: "ASSOC-3600-USA-AWWA Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-3600-USA-AWWA.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    eventTimestamp: ts(),
-    actorId: str(),
-    actionType: str(),
-    checksumHash: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objWaterUtilityEntity = defineObject({
-  apiName: "WaterUtilityEntity",
-  displayName: "Water Utility Entity",
-  pluralDisplayName: "Water Utility Entitys",
-  description: "A water utility operator, municipality, or regulated entity subject to AWWA standards and compliance obligations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    utilityName: str(),
-    jurisdictionCode: str(),
-    populationServed: int(),
-    annualRevenue: dbl(),
-    certificationDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAssociationGovernancePolicy = defineObject({
-  apiName: "AssociationGovernancePolicy",
-  displayName: "Association Governance Policy",
-  pluralDisplayName: "Association Governance Policys",
-  description: "An AWWA-level governance policy that frames how rules, standards, and compliance obligations are managed across the catalog.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    policyCode: str(),
-    governorRole: str(),
-    reviewFrequencyDays: int(),
-    lastUpdatedDate: ts(),
-    isPubliclyAccessible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkStandardContainsRuleStatement = defineLink({
-  apiName: "standardContainsRuleStatement",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objWaterUtilityStandard,
+    object: objAssoc3600UsaAwwaSchemeEntry,
     metadata: {
-      apiName: "ruleStatements",
-      displayName: "ruleStatements",
-      pluralDisplayName: "ruleStatements",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWaterUtilityRuleStatement,
+    object: objAssoc3600UsaAwwaConceptNode,
     metadata: {
-      apiName: "parentStandard",
-      displayName: "parentStandard",
-      pluralDisplayName: "parentStandard",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRuleStatementDerivesObligation = defineLink({
-  apiName: "ruleStatementDerivesObligation",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objWaterUtilityRuleStatement,
+    object: objAssoc3600UsaAwwaConceptNode,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc3600UsaAwwaCrosswalkEdge,
     metadata: {
-      apiName: "sourceRuleStatement",
-      displayName: "sourceRuleStatement",
-      pluralDisplayName: "sourceRuleStatement",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkObligationAssignedToUtilityEntity = defineLink({
-  apiName: "obligationAssignedToUtilityEntity",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objComplianceObligation,
+    object: objAssoc3600UsaAwwaSchemeEntry,
     metadata: {
-      apiName: "assignedEntities",
-      displayName: "assignedEntities",
-      pluralDisplayName: "assignedEntities",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWaterUtilityEntity,
+    object: objAssoc3600UsaAwwaReceipt,
     metadata: {
-      apiName: "obligationRecord",
-      displayName: "obligationRecord",
-      pluralDisplayName: "obligationRecord",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkAuditEntryRecordsAction = defineLink({
-  apiName: "auditEntryRecordsAction",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc3600UsaAwwaToRepositoryAnchor",
   one: {
-    object: objAuditLedgerEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "auditedObligations",
-      displayName: "auditedObligations",
-      pluralDisplayName: "auditedObligations",
+      apiName: "assoc3600UsaAwwaGovernedRecords",
+      displayName: "assoc3600UsaAwwaGovernedRecords",
+      pluralDisplayName: "assoc3600UsaAwwaGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc3600UsaAwwaSchemeEntry,
     metadata: {
-      apiName: "auditRecord",
-      displayName: "auditRecord",
-      pluralDisplayName: "auditRecord",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkGovernancePolicyFramesStandard = defineLink({
-  apiName: "governancePolicyFramesStandard",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc3600UsaAwwaToCanonicalParent",
   one: {
-    object: objAssociationGovernancePolicy,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "governedStandards",
-      displayName: "governedStandards",
-      pluralDisplayName: "governedStandards",
+      apiName: "assoc3600UsaAwwaSchemeItems",
+      displayName: "assoc3600UsaAwwaSchemeItems",
+      pluralDisplayName: "assoc3600UsaAwwaSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWaterUtilityStandard,
+    object: objAssoc3600UsaAwwaSchemeEntry,
     metadata: {
-      apiName: "framingPolicy",
-      displayName: "framingPolicy",
-      pluralDisplayName: "framingPolicy",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionPublishRuleStatement = defineCreateObjectAction({
-  objectType: objWaterUtilityRuleStatement,
-  apiName: "publish-rule-statement",
-  displayName: "Publish Rule Statement",
-  description: "Publishes a new or revised AWWA rule statement into the catalog and triggers an audit ledger entry.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc3600UsaAwwaSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-3600-USA-AWWA scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    ruleCode: reqStr(),
-    title: reqStr(),
-    effectiveDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -322,17 +363,17 @@ export const actionPublishRuleStatement = defineCreateObjectAction({
   },
 });
 
-export const actionDeriveComplianceObligation = defineCreateObjectAction({
-  objectType: objComplianceObligation,
-  apiName: "derive-compliance-obligation",
-  displayName: "Derive Compliance Obligation",
-  description: "Creates a compliance obligation from a published rule statement and assigns it to a water utility entity.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc3600UsaAwwaConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-3600-USA-AWWA concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    obligationCode: reqStr(),
-    complianceStatus: reqStr(),
-    dueDate: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -341,55 +382,17 @@ export const actionDeriveComplianceObligation = defineCreateObjectAction({
   },
 });
 
-export const actionEscalateObligationReview = defineCreateObjectAction({
-  objectType: objComplianceObligation,
-  apiName: "escalate-obligation-review",
-  displayName: "Escalate Obligation Review",
-  description: "Escalates a compliance obligation to senior governance when severity score exceeds threshold or due date is approaching.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc3600UsaAwwaCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-3600-USA-AWWA.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    obligationCode: reqStr(),
-    complianceStatus: reqStr(),
-    dueDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyAuditLedgerEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "verify-audit-ledger-entry",
-  displayName: "Verify Audit Ledger Entry",
-  description: "Runs cryptographic integrity verification on an audit ledger entry and marks it as verified or flagged.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventTimestamp: reqTs(),
-    actorId: reqStr(),
-    actionType: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCertifyUtilityEntity = defineCreateObjectAction({
-  objectType: objWaterUtilityEntity,
-  apiName: "certify-utility-entity",
-  displayName: "Certify Utility Entity",
-  description: "Updates the certification date and status for a water utility entity following a successful compliance audit.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    utilityName: reqStr(),
-    jurisdictionCode: reqStr(),
-    populationServed: reqInt(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
